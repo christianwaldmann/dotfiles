@@ -85,7 +85,7 @@ bindsym $mod+q workspace back_and_forth
 
 bindsym $mod+1 workspace number $ws1
 bindsym $mod+2 workspace number $ws2
-bindsym $mod+3 workspace number $ws3
+bindsym $mod+3 exec --no-startup-id ~/scripts/zed-project.sh --focus
 bindsym $mod+4 workspace number $ws4
 bindsym $mod+5 workspace number $ws5
 bindsym $mod+6 workspace number $ws6
@@ -161,6 +161,11 @@ bar {
 
 
 for_window [class=".*"] border pixel 0
+
+# Zed windows (one per project) live tabbed on the editor workspace
+assign [class="(?i)zed"] number $ws3
+for_window [class="(?i)zed"] layout tabbed
+
 gaps inner 5
 gaps outer 0
 

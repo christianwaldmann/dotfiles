@@ -31,3 +31,6 @@ fi
 
 tmux switch-client -t $selected_name
 
+# Get the project's editor window ready in the background
+~/scripts/zed-project.sh "$selected"
+
