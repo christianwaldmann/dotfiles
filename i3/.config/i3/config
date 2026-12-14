@@ -165,6 +165,8 @@ for_window [class=".*"] border pixel 0
 # Zed windows (one per project) live tabbed on the editor workspace
 assign [class="(?i)zed"] number $ws3
 for_window [class="(?i)zed"] layout tabbed
+# Switch tmux to the project of the focused Zed window
+exec_always --no-startup-id ~/scripts/zed-tmux-follow.sh
 
 gaps inner 5
 gaps outer 0
