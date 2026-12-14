@@ -5,7 +5,7 @@ sleep 2 && {
  vmware-user
  sleep 1
  ~/scripts/set-wallpaper.sh
- gnome-terminal --title="metask" -- zsh -c "while true; do tmux; done" &
+ gnome-terminal --title="metask" -- zsh -c "while true; do tmux new-session -A -s \$(basename \$HOME) -c \$HOME; done" &
  greenclip daemon &
  picom --backend xrender & 
  imwheel -b 45
