@@ -9,8 +9,8 @@ $character\
 """
 palette = "catppuccin_mocha"
 command_timeout = 1000
-# move the rest of the prompt to the right
-right_format = """$all"""
+# only command duration and time on the right
+right_format = """$cmd_duration$time"""
 
 [git_branch]
 format =  '[$symbol($branch(:$remote_branch) )]($style)'
@@ -62,13 +62,4 @@ disabled = false
 time_format = "%R" # Hour:Minute Format
 style = "fg:#c5c8c6"
 format = '[ $time ]($style)'
-
-[golang]
-disabled = true
-
-[nodejs]
-disabled = true
-
-[terraform]
-disabled = true
 
