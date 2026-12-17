@@ -7,12 +7,54 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
-  "ui_font_size": 16,
-  "buffer_font_size": 13,
+  // JetBrains "New UI" look
+  "auto_install_extensions": {
+    "jetbrains-themes": true,
+    "jetbrains-new-ui-icons": true,
+  },
   "theme": {
     "mode": "dark",
-    "light": "One Light",
-    "dark": "One Dark",
+    "light": "JetBrains Islands Light",
+    "dark": "JetBrains Islands Dark",
   },
+  "icon_theme": {
+    "mode": "dark",
+    "light": "JetBrains New UI Icons (Light)",
+    "dark": "JetBrains New UI Icons (Dark)",
+  },
+  "ui_font_family": "Inter",
+  "ui_font_size": 16,
+  "buffer_font_family": "JetBrains Mono",
+  "buffer_font_size": 13,
+
+  // Tool-window layout like IntelliJ
+  "project_panel": {
+    "dock": "left",
+    "auto_reveal_entries": true,
+    "git_status": true,
+    "indent_size": 16,
+  },
+  "git_panel": { "dock": "left" },
+  "outline_panel": { "dock": "right" },
+  "terminal": { "dock": "bottom" },
+  "bottom_dock_layout": "contained",
+
+  // Editor chrome
+  "tabs": { "file_icons": true, "git_status": true },
+  "tab_bar": { "show_nav_history_buttons": false },
+  "toolbar": { "breadcrumbs": true, "quick_actions": false },
+  "scrollbar": { "git_diff": true, "diagnostics": "all" },
+  "indent_guides": { "enabled": true, "coloring": "fixed" },
+  "current_line_highlight": "all",
+  "buffer_line_height": "comfortable",
+  "inlay_hints": { "enabled": true },
+  "sticky_scroll": { "enabled": true },
+  "title_bar": {
+    "show_branch_name": true,
+    "show_project_items": true,
+    "show_sign_in": false,
+    "show_user_picture": false,
+  },
+
   "vim_mode": true,
 }
