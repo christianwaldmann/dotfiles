@@ -22,11 +22,10 @@ bindsym $mod+Shift+q kill
 # start rofi (a program launcher)
 bindsym $mod+d exec rofi -show drun -show-icons -font 'hack 16'  -display-drun '🗃️' -font "hack 16"
 
-# change focus
-bindsym $mod+h focus left
-bindsym $mod+j focus down
-bindsym $mod+k focus up
-bindsym $mod+l focus right
+# lock screen
+exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork -e -f -c 1e1e2e
+exec --no-startup-id xset s 300
+bindsym $mod+l exec --no-startup-id loginctl lock-session
 
 # move focused window
 bindsym $mod+Shift+j move left
