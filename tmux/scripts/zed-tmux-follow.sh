@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Keep tmux in step with Zed: whenever a Zed window gets focus (or the focused
-# one changes project), switch tmux to that project's session, creating the
-# session if needed. Started by i3; a restart replaces the previous instance.
+# Switch tmux to the session of the focused Zed window, and close the session
+# when its Zed window closes.
 
 pidfile="${XDG_RUNTIME_DIR:-/tmp}/zed-tmux-follow.pid"
 if [[ -f $pidfile ]]; then
@@ -10,32 +9,53 @@ if [[ -f $pidfile ]]; then
 fi
 echo $$ > "$pidfile"
 
+session_of() {
+    tmux list-sessions -F '#{session_id}	#{session_path}' 2>/dev/null |
+        awk -F'\t' -v n="$1" '{ k = split($2, p, "/"); if (p[k] == n) { print $1; exit } }'
+}
+
 i3-msg -t subscribe -m '["window"]' | jq --unbuffered -r '
-    select(.change == "focus" or (.change == "title" and .container.focused))
-    | select(.container.window_properties.class // "" | test("zed"; "i"))
-    | .container.name' |
-while IFS= read -r title; do
-    # Zed titles windows "<project> — <file>"; several folders are "a, b — <file>".
-    name=${title%% — *}
+    select(.container.window_properties.class // "" | test("zed"; "i"))
+    | if .change == "urgent" and .container.urgent then "urgent\t\(.container.window)"
+      elif .change == "close" then "close\t\(.container.name)"
+      elif .change == "focus" or (.change == "title" and .container.focused)
+      then "focus\t\(.container.name)"
+      else empty end' |
+while IFS=$'\t' read -r event value; do
+    # Don't mark Zed windows opened in the background as urgent
+    if [[ $event == urgent ]]; then
+        xdotool set_window --urgency 0 "$value"
+        continue
+    fi
+
+    # Window title: "<project> — <file>"
+    name=${value%% — *}
     name=${name%%, *}
     [[ -z $name ]] && continue
 
-    # Only follow when a tmux client is attached to switch.
+    if [[ $event == close ]]; then
+        session=$(session_of "$name")
+        [[ -z $session ]] && continue
+        # Move the client away first, so it isn't detached
+        if [[ $(tmux display-message -p '#{session_id}' 2>/dev/null) == "$session" ]]; then
+            tmux switch-client -l 2>/dev/null || tmux switch-client -n 2>/dev/null
+        fi
+        tmux kill-session -t "$session"
+        continue
+    fi
+
     [[ -z $(tmux list-clients 2>/dev/null) ]] && continue
 
-    # Match sessions by their directory, not their name, so sessions not made
-    # by tmux-sessionizer (e.g. "0" in $HOME) are found too.
     current_path=$(tmux display-message -p '#{session_path}' 2>/dev/null)
     [[ $(basename "$current_path") == "$name" ]] && continue
 
-    session=$(tmux list-sessions -F '#{session_id}	#{session_path}' 2>/dev/null |
-        awk -F'\t' -v n="$name" '{ k = split($2, p, "/"); if (p[k] == n) { print $1; exit } }')
+    session=$(session_of "$name")
     if [[ -n $session ]]; then
         tmux switch-client -t "$session"
         continue
     fi
 
-    # No session yet: find the project where tmux-sessionizer looks for them.
+    # No session yet: create one
     for dir in ~/projects/"$name" ~/repos/"$name" ~/"$name" ~; do
         if [[ -d $dir && $(basename "$dir") == "$name" ]]; then
             session=$(tr . _ <<< "$name")
