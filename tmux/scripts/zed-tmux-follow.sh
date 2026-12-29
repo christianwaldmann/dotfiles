@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Keep tmux in step with Zed: whenever a Zed window gets focus (or the focused
 # one changes project), switch tmux to that project's session, creating the
-# session if needed. Started by i3; a restart replaces the previous instance.
+# session if needed. Also keeps Zed windows from marking their workspace
+# urgent. Started by i3; a restart replaces the previous instance.
 
 pidfile="${XDG_RUNTIME_DIR:-/tmp}/zed-tmux-follow.pid"
 if [[ -f $pidfile ]]; then
@@ -11,10 +12,21 @@ fi
 echo $$ > "$pidfile"
 
 i3-msg -t subscribe -m '["window"]' | jq --unbuffered -r '
-    select(.change == "focus" or (.change == "title" and .container.focused))
-    | select(.container.window_properties.class // "" | test("zed"; "i"))
-    | .container.name' |
-while IFS= read -r title; do
+    select(.container.window_properties.class // "" | test("zed"; "i"))
+    | if .change == "urgent" and .container.urgent then "urgent\t\(.container.id)"
+      elif .change == "focus" or (.change == "title" and .container.focused)
+      then "focus\t\(.container.name)"
+      else empty end' |
+while IFS=$'\t' read -r event value; do
+    # Zed windows are opened in the background by tmux, and Zed then asks to be
+    # raised, which i3 shows as an urgent (red) workspace. Tmux is where the
+    # work happens, so Zed windows are never urgent.
+    if [[ $event == urgent ]]; then
+        i3-msg "[con_id=$value] urgent deny" >/dev/null
+        continue
+    fi
+
+    title=$value
     # Zed titles windows "<project> — <file>"; several folders are "a, b — <file>".
     name=${title%% — *}
     name=${name%%, *}
