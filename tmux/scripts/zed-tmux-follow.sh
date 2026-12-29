@@ -10,14 +10,14 @@ echo $$ > "$pidfile"
 
 i3-msg -t subscribe -m '["window"]' | jq --unbuffered -r '
     select(.container.window_properties.class // "" | test("zed"; "i"))
-    | if .change == "urgent" and .container.urgent then "urgent\t\(.container.id)"
+    | if .change == "urgent" and .container.urgent then "urgent\t\(.container.window)"
       elif .change == "focus" or (.change == "title" and .container.focused)
       then "focus\t\(.container.name)"
       else empty end' |
 while IFS=$'\t' read -r event value; do
     # Don't mark Zed windows opened in the background as urgent
     if [[ $event == urgent ]]; then
-        i3-msg "[con_id=$value] urgent deny" >/dev/null
+        xdotool set_window --urgency 0 "$value"
         continue
     fi
 
