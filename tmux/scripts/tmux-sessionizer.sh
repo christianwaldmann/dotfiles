@@ -30,7 +30,3 @@ if ! tmux has-session -t=$selected_name 2> /dev/null; then
 fi
 
 tmux switch-client -t $selected_name
-
-# Get the project's editor window ready in the background
-~/scripts/zed-project.sh "$selected"
-
