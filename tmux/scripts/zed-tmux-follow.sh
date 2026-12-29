@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
-# Keep tmux in step with Zed: whenever a Zed window gets focus (or the focused
-# one changes project), switch tmux to that project's session, creating the
-# session if needed. Also keeps Zed windows from marking their workspace
-# urgent. Started by i3; a restart replaces the previous instance.
+# Switch tmux to the session of the focused Zed window.
 
 pidfile="${XDG_RUNTIME_DIR:-/tmp}/zed-tmux-follow.pid"
 if [[ -f $pidfile ]]; then
@@ -18,25 +15,20 @@ i3-msg -t subscribe -m '["window"]' | jq --unbuffered -r '
       then "focus\t\(.container.name)"
       else empty end' |
 while IFS=$'\t' read -r event value; do
-    # Zed windows are opened in the background by tmux, and Zed then asks to be
-    # raised, which i3 shows as an urgent (red) workspace. Tmux is where the
-    # work happens, so Zed windows are never urgent.
+    # Don't mark Zed windows opened in the background as urgent
     if [[ $event == urgent ]]; then
         i3-msg "[con_id=$value] urgent deny" >/dev/null
         continue
     fi
 
     title=$value
-    # Zed titles windows "<project> — <file>"; several folders are "a, b — <file>".
+    # Window title: "<project> — <file>"
     name=${title%% — *}
     name=${name%%, *}
     [[ -z $name ]] && continue
 
-    # Only follow when a tmux client is attached to switch.
     [[ -z $(tmux list-clients 2>/dev/null) ]] && continue
 
-    # Match sessions by their directory, not their name, so sessions not made
-    # by tmux-sessionizer (e.g. "0" in $HOME) are found too.
     current_path=$(tmux display-message -p '#{session_path}' 2>/dev/null)
     [[ $(basename "$current_path") == "$name" ]] && continue
 
@@ -47,7 +39,7 @@ while IFS=$'\t' read -r event value; do
         continue
     fi
 
-    # No session yet: find the project where tmux-sessionizer looks for them.
+    # No session yet: create one
     for dir in ~/projects/"$name" ~/repos/"$name" ~/"$name" ~; do
         if [[ -d $dir && $(basename "$dir") == "$name" ]]; then
             session=$(tr . _ <<< "$name")
