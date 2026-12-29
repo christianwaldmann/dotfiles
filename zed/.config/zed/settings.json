@@ -57,4 +57,5 @@
   },
 
   "vim_mode": true,
+  "restore_on_startup": "none",
 }
